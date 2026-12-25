@@ -17,7 +17,7 @@ async function render(): Promise<void> {
   const state = await sendMessage<StateResponse>({ type: 'GET_STATE' });
   clearElement(app);
 
-  const heading = el('h1', { text: '__EXTENSION_NAME__' });
+  const heading = el('h1', { text: '{{EXTENSION_NAME}}' });
   const summary = el('p', {
     text: state.ok
       ? `${state.settings?.enabled ? 'Enabled' : 'Disabled'} · ${state.readCount ?? 0} saved page(s)`

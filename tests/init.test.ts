@@ -26,7 +26,7 @@ describe('init helpers', () => {
       JSON.stringify(
         {
           name: 'chrome-extension-template',
-          description: '__EXTENSION_DESCRIPTION__',
+          description: '{{EXTENSION_DESCRIPTION}}',
           scripts: { init: 'node scripts/init.mjs', check: 'echo ok' },
         },
         null,
@@ -35,7 +35,7 @@ describe('init helpers', () => {
     );
     await writeFile(
       path.join(root, 'README.md'),
-      '<!-- INIT:START -->\nTemplate instructions\n<!-- INIT:END -->\n# __EXTENSION_NAME__\n',
+      '<!-- INIT:START -->\nTemplate instructions\n<!-- INIT:END -->\n# {{EXTENSION_NAME}}\n',
     );
     await writeFile(path.join(root, 'scripts/init.mjs'), 'console.log("init")\n');
     await writeFile(path.join(root, 'scripts/init-lib.mjs'), 'export {}\n');
@@ -61,6 +61,6 @@ describe('init helpers', () => {
     expect(pkg.scripts.init).toBeUndefined();
     expect(readme).toContain('# Sample Docs Helper');
     expect(readme).not.toContain('Template instructions');
-    expect(readme).not.toContain('__EXTENSION_NAME__');
+    expect(readme).not.toContain('{{EXTENSION_NAME}}');
   });
 });

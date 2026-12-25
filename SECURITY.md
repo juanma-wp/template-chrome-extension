@@ -10,7 +10,7 @@ Please report security issues privately. Do not open a public GitHub issue for
 an unpatched vulnerability.
 
 Use GitHub's private vulnerability reporting on
-`https://github.com/__GITHUB_OWNER__/__GITHUB_REPO__/security/advisories/new`
+`https://github.com/{{GITHUB_OWNER}}/{{GITHUB_REPO}}/security/advisories/new`
 when it is enabled. If that form is unavailable, contact the maintainers
 listed in the repository.
 

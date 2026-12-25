@@ -2,17 +2,17 @@
   "name": "chrome-extension-template",
   "version": "0.1.0",
   "private": true,
-  "description": "__EXTENSION_DESCRIPTION__",
+  "description": "{{EXTENSION_DESCRIPTION}}",
   "type": "module",
-  "author": "__AUTHOR_NAME__",
+  "author": "{{AUTHOR_NAME}}",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/__GITHUB_OWNER__/__GITHUB_REPO__.git"
+    "url": "https://github.com/{{GITHUB_OWNER}}/{{GITHUB_REPO}}.git"
   },
-  "homepage": "https://github.com/__GITHUB_OWNER__/__GITHUB_REPO__",
+  "homepage": "https://github.com/{{GITHUB_OWNER}}/{{GITHUB_REPO}}",
   "bugs": {
-    "url": "https://github.com/__GITHUB_OWNER__/__GITHUB_REPO__/issues"
+    "url": "https://github.com/{{GITHUB_OWNER}}/{{GITHUB_REPO}}/issues"
   },
   "engines": {
     "node": ">=22"

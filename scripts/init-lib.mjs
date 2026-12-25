@@ -48,12 +48,12 @@ export function derivePackageName(name) {
 
 export function buildReplacements(input) {
   return {
-    __EXTENSION_NAME__: input.name,
-    __EXTENSION_DESCRIPTION__: input.description,
-    __PACKAGE_NAME__: input.packageName,
-    __GITHUB_OWNER__: input.owner,
-    __GITHUB_REPO__: input.repo,
-    __AUTHOR_NAME__: input.author,
+    '{{EXTENSION_NAME}}': input.name,
+    '{{EXTENSION_DESCRIPTION}}': input.description,
+    '{{PACKAGE_NAME}}': input.packageName,
+    '{{GITHUB_OWNER}}': input.owner,
+    '{{GITHUB_REPO}}': input.repo,
+    '{{AUTHOR_NAME}}': input.author,
   };
 }
 
@@ -129,11 +129,15 @@ export async function applyInit(root, input) {
       continue;
     }
     const ext = path.extname(file);
-    if (!TEXT_EXTENSIONS.has(ext) && path.basename(file) !== 'CODEOWNERS') {
+    if (
+      !TEXT_EXTENSIONS.has(ext) &&
+      path.basename(file) !== 'CODEOWNERS' &&
+      path.basename(file) !== 'LICENSE'
+    ) {
       continue;
     }
     const content = await readFile(file, 'utf8');
-    if (/__[A-Z0-9_]+__/.test(content)) {
+    if (/\{\{[A-Z0-9_]+\}\}/.test(content)) {
       leftover.push(path.relative(root, file));
     }
   }

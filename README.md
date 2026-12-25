@@ -1,4 +1,4 @@
-# **EXTENSION_NAME**
+# {{EXTENSION_NAME}}
 
 Manifest V3 starter for Chrome and Brave extensions that are mostly written by
 AI coding agents. It ships a working TypeScript sample, a security baseline,
@@ -46,8 +46,8 @@ authors, extension IDs, or store URLs.
    Mark the GitHub repository as a template if you want others to spawn copies
    from it.
 
-Placeholders used before init: `__EXTENSION_NAME__`, `__EXTENSION_DESCRIPTION__`,
-`__GITHUB_OWNER__`, `__GITHUB_REPO__`, `__AUTHOR_NAME__`.
+Placeholders used before init: `{{EXTENSION_NAME}}`, `{{EXTENSION_DESCRIPTION}}`,
+`{{GITHUB_OWNER}}`, `{{GITHUB_REPO}}`, `{{AUTHOR_NAME}}`.
 
 <!-- INIT:END -->
 
@@ -92,14 +92,14 @@ security issues.
 
 ## What each check does
 
-| Check      | What it proves                                                                                           |
-| ---------- | -------------------------------------------------------------------------------------------------------- |
-| `check`    | TypeScript strict compile, ESLint (including security rules), Prettier, Vitest                           |
-| `build`    | WXT produces a loadable MV3 bundle and versions match `package.json`                                     |
-| `e2e`      | Playwright loads the unpacked extension and exercises popup, options, side panel, and the content script |
-| `audit`    | `npm audit --audit-level=high` fails on high or critical dependency advisories                           |
-| `gitleaks` | The git history and tree do not contain committed secrets                                                |
-| `codeql`   | CodeQL scans JavaScript/TypeScript for common vulnerability patterns                                     |
+| Check           | What it proves                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------- |
+| `check / check` | TypeScript strict compile, ESLint (including security rules), Prettier, Vitest                           |
+| `build / build` | WXT produces a loadable MV3 bundle and versions match `package.json`                                     |
+| `e2e / e2e`     | Playwright loads the unpacked extension and exercises popup, options, side panel, and the content script |
+| `audit`         | `npm audit --audit-level=high` fails on high or critical dependency advisories                           |
+| `gitleaks`      | The git history and tree do not contain committed secrets                                                |
+| `codeql`        | CodeQL scans JavaScript/TypeScript for common vulnerability patterns                                     |
 
 Reusable workflows live in `.github/workflows/reusable-*.yml` (`workflow_call`)
 so another repository can call the same check, build, and e2e jobs.

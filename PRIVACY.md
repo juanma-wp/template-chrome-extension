@@ -1,6 +1,6 @@
 # Privacy Policy
 
-****EXTENSION_NAME**** stores settings and saved page metadata in
+**{{EXTENSION_NAME}}** stores settings and saved page metadata in
 `chrome.storage.local` on the user's device.
 
 ## Data collected
@@ -25,4 +25,4 @@ permissions.
 ## Contact
 
 Questions: open an issue at
-`https://github.com/__GITHUB_OWNER__/__GITHUB_REPO__/issues`.
+`https://github.com/{{GITHUB_OWNER}}/{{GITHUB_REPO}}/issues`.
