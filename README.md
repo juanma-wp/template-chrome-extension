@@ -31,6 +31,7 @@ authors, extension IDs, or store URLs.
 
    ```bash
    npm run init -- --name "Docs Helper" --description "Track docs pages locally" --owner-repo "acme/docs-helper" --author "Alex Example"
+   npm run init -- --help
    ```
 
 4. Replace the sample match pattern `https://example.com/*` in
@@ -47,11 +48,16 @@ authors, extension IDs, or store URLs.
    from it.
 
 Placeholders used before init: `{{EXTENSION_NAME}}`, `{{EXTENSION_DESCRIPTION}}`,
-`{{GITHUB_OWNER}}`, `{{GITHUB_REPO}}`, `{{AUTHOR_NAME}}`.
+`{{GITHUB_OWNER}}`, `{{GITHUB_REPO}}`, `{{AUTHOR_NAME}}`, `{{CODEOWNER}}`.
+For an organization, pass `--codeowner org/team`.
 
 <!-- INIT:END -->
 
 ## Why WXT
+
+`package.json` overrides `domutils` to 4.1.2 because WXT currently pulls a
+vulnerable transitive copy through `linkedom`. Remove the override when upstream
+ships a fixed graph.
 
 The sample uses [WXT](https://wxt.dev/), a Vite-based framework for Manifest V3
 extensions. WXT was chosen over a bare Vite + CRXJS setup because it already
@@ -100,9 +106,16 @@ security issues.
 | `audit`         | `npm audit --audit-level=high` fails on high or critical dependency advisories                           |
 | `gitleaks`      | The git history and tree do not contain committed secrets                                                |
 | `codeql`        | CodeQL scans JavaScript/TypeScript for common vulnerability patterns                                     |
+| `init-smoke`    | Runs `npm run init` on a disposable copy and fails if placeholders remain                                |
 
 Reusable workflows live in `.github/workflows/reusable-*.yml` (`workflow_call`)
-so another repository can call the same check, build, and e2e jobs.
+so another repository can call the same check, build, and e2e jobs:
+
+```yaml
+jobs:
+  check:
+    uses: owner/repo/.github/workflows/reusable-check.yml@<commit-sha>
+```
 
 ## Agent workflow
 
@@ -129,13 +142,15 @@ Before the first Chrome Web Store upload:
 - [ ] Screenshots and a short demo of popup, side panel, and content script
 - [ ] Support contact and [SECURITY.md](./SECURITY.md) reporting path
 - [ ] Manual first listing exists in the Chrome Developer Dashboard
-- [ ] Optional GitHub secrets for later automated upload:
-      `CHROME_EXTENSION_ID`, `CHROME_CLIENT_ID`, `CHROME_CLIENT_SECRET`,
-      `CHROME_REFRESH_TOKEN`
+- [ ] Optional GitHub secrets for later automated upload with Chrome Web Store API v2:
+      `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`,
+      `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`, `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY`
+- [ ] GitHub Environment `chrome-web-store` with required reviewers
 
-The release workflow zips the extension on `v*` tags. Chrome Web Store upload
-runs only when those secrets are present; otherwise the job skips upload and
-still attaches the zip to the GitHub release.
+The release workflow zips the extension on `v*` tags. New publishers must use
+API v2; create the first listing in the Developer Dashboard. Store upload runs
+only when the v2 secrets are present and uses staged publish. Otherwise the job
+skips upload and still attaches the zip to the GitHub release.
 
 ## Branch protection
 

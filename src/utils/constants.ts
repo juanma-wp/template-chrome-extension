@@ -8,4 +8,5 @@ export const STORAGE_KEYS = {
 } as const;
 
 export const MAX_TITLE_LENGTH = 200;
+export const MAX_URL_LENGTH = 2048;
 export const MAX_READ_PAGES = 200;

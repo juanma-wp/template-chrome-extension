@@ -1,5 +1,9 @@
 import { defineBackground } from '#imports';
-import { isTrustedSender, parseMessage } from '../utils/messages';
+import {
+  getSenderKind,
+  isMessageAllowedForSender,
+  parseMessage,
+} from '../utils/messages';
 import {
   clearReadPages,
   getReadPages,
@@ -28,13 +32,26 @@ async function handleMessage(
   raw: unknown,
   sender: chrome.runtime.MessageSender,
 ): Promise<unknown> {
-  if (!isTrustedSender(sender, chrome.runtime.id)) {
+  const senderKind = getSenderKind(sender, chrome.runtime.id);
+  if (!senderKind) {
     return { ok: false, error: 'Untrusted sender.' };
   }
 
   const parsed = parseMessage(raw);
   if (!parsed.ok) {
     return { ok: false, error: parsed.error };
+  }
+
+  if (!isMessageAllowedForSender(senderKind, parsed.message.type)) {
+    return { ok: false, error: 'Message type is not allowed for this sender.' };
+  }
+
+  if (
+    parsed.message.type === 'MARK_PAGE_READ' &&
+    senderKind === 'content-script' &&
+    parsed.message.url !== sender.url
+  ) {
+    return { ok: false, error: 'MARK_PAGE_READ url must match the sender page.' };
   }
 
   switch (parsed.message.type) {

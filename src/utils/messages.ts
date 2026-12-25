@@ -1,4 +1,4 @@
-import { SAMPLE_ORIGIN } from './constants';
+import { MAX_TITLE_LENGTH, MAX_URL_LENGTH, SAMPLE_ORIGIN } from './constants';
 
 export type ExtensionMessage =
   | { type: 'GET_STATE' }
@@ -23,9 +23,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function isAllowedPageUrl(url: string): boolean {
+  if (url.length === 0 || url.length > MAX_URL_LENGTH) {
+    return false;
+  }
   try {
     const parsed = new URL(url);
-    return parsed.origin === SAMPLE_ORIGIN && parsed.protocol === 'https:';
+    return (
+      parsed.origin === SAMPLE_ORIGIN &&
+      parsed.protocol === 'https:' &&
+      parsed.username === '' &&
+      parsed.password === ''
+    );
   } catch {
     return false;
   }
@@ -39,7 +47,7 @@ export function sanitizeTitle(title: string): string {
       cleaned += char;
     }
   }
-  return cleaned.trim().slice(0, 200);
+  return cleaned.trim().slice(0, MAX_TITLE_LENGTH);
 }
 
 export function parseMessage(raw: unknown): MessageValidation {
@@ -82,12 +90,16 @@ export function parseMessage(raw: unknown): MessageValidation {
   }
 }
 
-export function isTrustedSender(
+export type SenderKind = 'extension-page' | 'content-script';
+
+const CONTENT_SCRIPT_MESSAGES = new Set(['GET_STATE', 'MARK_PAGE_READ']);
+
+export function getSenderKind(
   sender: { id?: string; url?: string; tab?: { id?: number } },
   runtimeId: string,
-): boolean {
+): SenderKind | null {
   if (sender.id !== runtimeId) {
-    return false;
+    return null;
   }
 
   // Extension pages stay trusted even when opened in a tab (Playwright, options).
@@ -95,12 +107,33 @@ export function isTrustedSender(
     typeof sender.url === 'string' &&
     sender.url.startsWith(`chrome-extension://${runtimeId}/`)
   ) {
-    return true;
+    return 'extension-page';
   }
 
-  return (
+  if (
     sender.tab?.id !== undefined &&
     typeof sender.url === 'string' &&
     isAllowedPageUrl(sender.url)
-  );
+  ) {
+    return 'content-script';
+  }
+
+  return null;
+}
+
+export function isTrustedSender(
+  sender: { id?: string; url?: string; tab?: { id?: number } },
+  runtimeId: string,
+): boolean {
+  return getSenderKind(sender, runtimeId) !== null;
+}
+
+export function isMessageAllowedForSender(
+  kind: SenderKind,
+  type: ExtensionMessage['type'],
+): boolean {
+  if (kind === 'extension-page') {
+    return true;
+  }
+  return CONTENT_SCRIPT_MESSAGES.has(type);
 }

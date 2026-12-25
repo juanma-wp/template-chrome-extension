@@ -18,7 +18,8 @@
 ## Permissions
 
 The sample extension requests `storage` so it can keep local settings, and
-uses a side panel. Content scripts run only on declared match patterns.
+`sidePanel` because the sample includes a side panel. Content scripts run only
+on declared match patterns.
 Replace this section if your fork adds hosts, network requests, or extra
 permissions.
 

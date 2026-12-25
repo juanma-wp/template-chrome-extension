@@ -26,8 +26,10 @@ jobs:
     name: audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -38,13 +40,42 @@ jobs:
     name: gitleaks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Install gitleaks
         run: |
           VERSION=8.30.0
-          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz" \
-            | tar -xz gitleaks
+          ARCHIVE="gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/${ARCHIVE}" -o "${ARCHIVE}"
+          echo "79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e  ${ARCHIVE}" | sha256sum -c -
+          tar -xzf "${ARCHIVE}" gitleaks
           sudo mv gitleaks /usr/local/bin/gitleaks
       - run: gitleaks detect --source . --verbose --redact
+
+  init-smoke:
+    name: init-smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Initialize a disposable copy
+        run: |
+          rm -rf /tmp/ext-init
+          mkdir -p /tmp/ext-init
+          tar --exclude=node_modules --exclude=.git --exclude=.output --exclude=.wxt -cf - . | tar -xf - -C /tmp/ext-init
+          cd /tmp/ext-init
+          npm ci
+          npm run init -- --name "Docs Helper" --description "Track documentation pages locally" --owner-repo "acme/docs-helper" --author "Alex Example"
+          npm run check
+          if grep -R --exclude-dir=node_modules --exclude-dir=.output --exclude-dir=.wxt -nE '\{\{[A-Z0-9_]+\}\}' .; then
+            echo "Placeholders remain after init"
+            exit 1
+          fi

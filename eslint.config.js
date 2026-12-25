@@ -63,11 +63,22 @@ export default tseslint.config(
         'error',
         {
           selector:
-            "AssignmentExpression[left.property.name='innerHTML'], AssignmentExpression[left.property.name='outerHTML']",
+            "AssignmentExpression[left.property.name='innerHTML'], AssignmentExpression[left.property.name='outerHTML'], AssignmentExpression[left.property.value='innerHTML'], AssignmentExpression[left.property.value='outerHTML'], AssignmentExpression[left.property.name='srcdoc'], AssignmentExpression[left.property.value='srcdoc']",
           message: unsafeDomMessage,
         },
         {
-          selector: "CallExpression[callee.property.name='insertAdjacentHTML']",
+          selector:
+            "CallExpression[callee.property.name='insertAdjacentHTML'], CallExpression[callee.property.value='insertAdjacentHTML']",
+          message: unsafeDomMessage,
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name='setAttribute'][arguments.0.value=/^on/i], CallExpression[callee.property.value='setAttribute'][arguments.0.value=/^on/i]",
+          message: 'Do not set inline event handler attributes.',
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name='assign'] ObjectExpression Property[key.name='innerHTML'], CallExpression[callee.property.name='assign'] ObjectExpression Property[key.value='innerHTML']",
           message: unsafeDomMessage,
         },
         {

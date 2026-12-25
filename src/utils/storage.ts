@@ -54,7 +54,9 @@ export async function getReadPages(): Promise<ReadPage[]> {
   return value.filter(isReadPage);
 }
 
-export async function markPageRead(url: string, title: string): Promise<ReadPage[]> {
+let writeChain = Promise.resolve();
+
+async function markPageReadUnlocked(url: string, title: string): Promise<ReadPage[]> {
   const pages = await getReadPages();
   const next: ReadPage[] = [
     { url, title, readAt: new Date().toISOString() },
@@ -62,6 +64,15 @@ export async function markPageRead(url: string, title: string): Promise<ReadPage
   ].slice(0, MAX_READ_PAGES);
   await chrome.storage.local.set({ [STORAGE_KEYS.readPages]: next });
   return next;
+}
+
+export async function markPageRead(url: string, title: string): Promise<ReadPage[]> {
+  const run = writeChain.then(() => markPageReadUnlocked(url, title));
+  writeChain = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
 }
 
 export async function clearReadPages(): Promise<void> {

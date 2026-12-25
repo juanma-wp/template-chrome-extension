@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  getSenderKind,
   isAllowedPageUrl,
+  isMessageAllowedForSender,
   isTrustedSender,
   parseMessage,
   sanitizeTitle,
@@ -51,6 +53,7 @@ describe('sender and URL checks', () => {
     expect(isAllowedPageUrl('https://example.com/a')).toBe(true);
     expect(isAllowedPageUrl('http://example.com/a')).toBe(false);
     expect(isAllowedPageUrl('https://example.org/a')).toBe(false);
+    expect(isAllowedPageUrl('https://user:pass@example.com/a')).toBe(false);
   });
 
   it('strips control characters from titles', () => {
@@ -83,5 +86,19 @@ describe('sender and URL checks', () => {
     expect(
       isTrustedSender({ id: 'abc', url: 'https://evil.test/', tab: { id: 1 } }, 'abc'),
     ).toBe(false);
+  });
+
+  it('limits content scripts to read-only and mark-as-read messages', () => {
+    expect(
+      getSenderKind(
+        { id: 'abc', url: 'https://example.com/docs', tab: { id: 1 } },
+        'abc',
+      ),
+    ).toBe('content-script');
+    expect(isMessageAllowedForSender('content-script', 'GET_STATE')).toBe(true);
+    expect(isMessageAllowedForSender('content-script', 'MARK_PAGE_READ')).toBe(true);
+    expect(isMessageAllowedForSender('content-script', 'CLEAR_READ_PAGES')).toBe(false);
+    expect(isMessageAllowedForSender('content-script', 'SET_ENABLED')).toBe(false);
+    expect(isMessageAllowedForSender('extension-page', 'CLEAR_READ_PAGES')).toBe(true);
   });
 });
