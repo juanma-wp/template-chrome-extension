@@ -1,0 +1,70 @@
+name: PR explainer
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  pull_request_target:
+    types: [labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  explain-same-repo:
+    name: pr-explainer
+    if: >
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull request branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Post or update the walkthrough
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_EXPLAINER_API_KEY: ${{ secrets.PR_EXPLAINER_API_KEY }}
+          PR_EXPLAINER_API_URL: ${{ vars.PR_EXPLAINER_API_URL }}
+          PR_EXPLAINER_MODEL: ${{ vars.PR_EXPLAINER_MODEL }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: node scripts/pr-explainer.mjs
+
+  explain-fork:
+    name: pr-explainer
+    if: >
+      github.event_name == 'pull_request_target' &&
+      github.event.label.name == 'explain-pr' &&
+      github.event.pull_request.head.repo.full_name != github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the base commit only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Post or update the walkthrough
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_EXPLAINER_API_KEY: ${{ secrets.PR_EXPLAINER_API_KEY }}
+          PR_EXPLAINER_API_URL: ${{ vars.PR_EXPLAINER_API_URL }}
+          PR_EXPLAINER_MODEL: ${{ vars.PR_EXPLAINER_MODEL }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          EXPLAIN_LABEL: ${{ github.event.label.name }}
+          EXPLAIN_REQUIRE_MAINTAINER: '1'
+        run: node scripts/pr-explainer.mjs

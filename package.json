@@ -1,0 +1,67 @@
+{
+  "name": "chrome-extension-template",
+  "version": "0.1.0",
+  "private": true,
+  "description": "{{EXTENSION_DESCRIPTION}}",
+  "type": "module",
+  "author": "{{AUTHOR_NAME}}",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/{{GITHUB_OWNER}}/{{GITHUB_REPO}}.git"
+  },
+  "homepage": "https://github.com/{{GITHUB_OWNER}}/{{GITHUB_REPO}}",
+  "bugs": {
+    "url": "https://github.com/{{GITHUB_OWNER}}/{{GITHUB_REPO}}/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "init": "node scripts/init.mjs",
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "postinstall": "wxt prepare",
+    "prepare": "husky",
+    "typecheck": "wxt prepare && tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "lint:fix": "eslint . --fix && prettier --write .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "check:version": "node scripts/check-manifest-version.mjs"
+  },
+  "overrides": {
+    "domutils": "4.1.2"
+  },
+  "lint-staged": {
+    "*.{ts,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,css,html,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-no-unsanitized": "^4.1.5",
+    "eslint-plugin-security": "^4.2.1",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2",
+    "wxt": "^0.21.5"
+  }
+}
