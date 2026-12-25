@@ -1,0 +1,66 @@
+import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { applyInit, derivePackageName, parseOwnerRepo } from '../scripts/init-lib.mjs';
+
+describe('init helpers', () => {
+  it('parses owner/repo and rejects unsafe values', () => {
+    expect(parseOwnerRepo('acme/docs-helper')).toEqual({
+      owner: 'acme',
+      repo: 'docs-helper',
+    });
+    expect(() => parseOwnerRepo('not a repo')).toThrow(/owner\/repo/);
+    expect(() => parseOwnerRepo('acme/docs helper')).toThrow(/owner\/repo/);
+  });
+
+  it('derives a kebab-case package name', () => {
+    expect(derivePackageName('Docs Read Tracker')).toBe('docs-read-tracker');
+  });
+
+  it('rewrites placeholders and removes the init script', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'ext-init-'));
+    await mkdir(path.join(root, 'scripts'));
+    await writeFile(
+      path.join(root, 'package.json'),
+      JSON.stringify(
+        {
+          name: 'chrome-extension-template',
+          description: '__EXTENSION_DESCRIPTION__',
+          scripts: { init: 'node scripts/init.mjs', check: 'echo ok' },
+        },
+        null,
+        2,
+      ),
+    );
+    await writeFile(
+      path.join(root, 'README.md'),
+      '<!-- INIT:START -->\nTemplate instructions\n<!-- INIT:END -->\n# __EXTENSION_NAME__\n',
+    );
+    await writeFile(path.join(root, 'scripts/init.mjs'), 'console.log("init")\n');
+    await writeFile(path.join(root, 'scripts/init-lib.mjs'), 'export {}\n');
+
+    await applyInit(root, {
+      name: 'Sample Docs Helper',
+      description: 'Tracks docs pages locally.',
+      owner: 'acme',
+      repo: 'sample-docs-helper',
+      author: 'Alex Example',
+      packageName: 'sample-docs-helper',
+    });
+
+    const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8')) as {
+      name: string;
+      description: string;
+      scripts: Record<string, string>;
+    };
+    const readme = await readFile(path.join(root, 'README.md'), 'utf8');
+
+    expect(pkg.name).toBe('sample-docs-helper');
+    expect(pkg.description).toBe('Tracks docs pages locally.');
+    expect(pkg.scripts.init).toBeUndefined();
+    expect(readme).toContain('# Sample Docs Helper');
+    expect(readme).not.toContain('Template instructions');
+    expect(readme).not.toContain('__EXTENSION_NAME__');
+  });
+});

@@ -1,0 +1,27 @@
+name: Reusable build
+
+on:
+  workflow_call:
+    outputs:
+      artifact-name:
+        description: Uploaded build artifact name
+        value: chrome-mv3
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:version
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chrome-mv3
+          path: .output/chrome-mv3
+          if-no-files-found: error

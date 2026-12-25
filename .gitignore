@@ -1,0 +1,29 @@
+# Dependencies and build
+node_modules/
+.output/
+.wxt/
+dist/
+stats.html
+stats-*.json
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+.env.submit
+
+# Logs and OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
