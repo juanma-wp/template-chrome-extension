@@ -112,4 +112,5 @@ Change these only with tests and a matching update to this file:
 ## Decisions
 
 See `docs/decisions/`. Add an ADR when a change alters the bundler, permission
-model, message router, or another long-lived technical choice.
+model, message router, or another long-lived technical choice. ADR 0002 records
+the pull request explainer trigger policy.

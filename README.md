@@ -136,13 +136,25 @@ agrees the map does not need to change.
 1. Add a repository secret `PR_EXPLAINER_API_KEY`.
 2. Optional: set Actions variables `PR_EXPLAINER_API_URL` (OpenAI-compatible
    chat completions URL) and `PR_EXPLAINER_MODEL`.
-3. The workflow posts or updates one comment marked `pr-explainer`.
-4. If the secret is missing, the job exits 0 and posts nothing.
+3. Create the `explain-pr` label if fork walkthroughs will be used.
+4. The workflow posts or updates one comment marked `pr-explainer`.
+5. If the secret is missing, the job exits 0 and posts nothing.
 
-Same-repository pull requests run on `pull_request`. Fork pull requests run on
-`pull_request_target` and check out only the base commit, then read the diff
-through the GitHub API. The workflow never checks out untrusted head code while
-secrets are available.
+Trigger policy:
+
+- Pull requests from branches in this repository are explained automatically on
+  open, synchronize, and reopen.
+- Pull requests from forks are explained only when a maintainer adds
+  `explain-pr`. That job uses `pull_request_target`, checks out the base commit
+  only, reads the diff through the GitHub API, and never executes or installs
+  code from the fork head. The actor must have write, maintain, or admin
+  permission.
+- Dependabot pull requests are skipped.
+- The prompt and the comment both say the diff is untrusted input.
+
+This policy exists because automatic fork explanations would let anyone spend
+the owner's API budget, and because a fork diff can contain prompt-injection
+text.
 
 ## Agent workflow
 
