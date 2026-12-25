@@ -33,6 +33,7 @@ read -r -d '' PAYLOAD <<'EOF' || true
       "audit",
       "gitleaks",
       "init-smoke",
+      "architecture-docs",
       "codeql"
     ]
   },

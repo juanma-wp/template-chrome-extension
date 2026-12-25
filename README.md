@@ -98,15 +98,17 @@ security issues.
 
 ## What each check does
 
-| Check           | What it proves                                                                                           |
-| --------------- | -------------------------------------------------------------------------------------------------------- |
-| `check / check` | TypeScript strict compile, ESLint (including security rules), Prettier, Vitest                           |
-| `build / build` | WXT produces a loadable MV3 bundle and versions match `package.json`                                     |
-| `e2e / e2e`     | Playwright loads the unpacked extension and exercises popup, options, side panel, and the content script |
-| `audit`         | `npm audit --audit-level=high` fails on high or critical dependency advisories                           |
-| `gitleaks`      | The git history and tree do not contain committed secrets                                                |
-| `codeql`        | CodeQL scans JavaScript/TypeScript for common vulnerability patterns                                     |
-| `init-smoke`    | Runs `npm run init` on a disposable copy and fails if placeholders remain                                |
+| Check               | What it proves                                                                                                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check / check`     | TypeScript strict compile, ESLint (including security rules), Prettier, Vitest                                                                                                |
+| `build / build`     | WXT produces a loadable MV3 bundle and versions match `package.json`                                                                                                          |
+| `e2e / e2e`         | Playwright loads the unpacked extension and exercises popup, options, side panel, and the content script                                                                      |
+| `audit`             | `npm audit --audit-level=high` fails on high or critical dependency advisories                                                                                                |
+| `gitleaks`          | The git history and tree do not contain committed secrets                                                                                                                     |
+| `codeql`            | CodeQL scans JavaScript/TypeScript for common vulnerability patterns                                                                                                          |
+| `init-smoke`        | Runs `npm run init` on a disposable copy and fails if placeholders remain                                                                                                     |
+| `architecture-docs` | Fails when a PR changes entrypoints, permissions, or message types without updating `docs/ARCHITECTURE.md` or adding an ADR. Opt out with the `skip-architecture-docs` label. |
+| `pr-explainer`      | Posts one English walkthrough comment when `PR_EXPLAINER_API_KEY` is set; skips green if the secret is absent                                                                 |
 
 Reusable workflows live in `.github/workflows/reusable-*.yml` (`workflow_call`)
 so another repository can call the same check, build, and e2e jobs:
@@ -116,6 +118,31 @@ jobs:
   check:
     uses: owner/repo/.github/workflows/reusable-check.yml@<commit-sha>
 ```
+
+## Code understanding
+
+Start with [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the living map of
+entrypoints, messages, storage, and permissions. Record long-lived choices in
+[docs/decisions/](./docs/decisions/). Pull requests should follow the human
+sections in the pull request template.
+
+The architecture check **fails** rather than warns. Agents can ignore a warning,
+and a structural change without an updated map is exactly the review gap this
+template is meant to close. Apply `skip-architecture-docs` only when a human
+agrees the map does not need to change.
+
+### PR explainer setup
+
+1. Add a repository secret `PR_EXPLAINER_API_KEY`.
+2. Optional: set Actions variables `PR_EXPLAINER_API_URL` (OpenAI-compatible
+   chat completions URL) and `PR_EXPLAINER_MODEL`.
+3. The workflow posts or updates one comment marked `pr-explainer`.
+4. If the secret is missing, the job exits 0 and posts nothing.
+
+Same-repository pull requests run on `pull_request`. Fork pull requests run on
+`pull_request_target` and check out only the base commit, then read the diff
+through the GitHub API. The workflow never checks out untrusted head code while
+secrets are available.
 
 ## Agent workflow
 

@@ -1,0 +1,40 @@
+name: PR explainer
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  explain:
+    name: pr-explainer
+    # Same-repo PRs use pull_request. Fork PRs use pull_request_target and
+    # never check out the untrusted head.
+    if: >
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'pull_request_target' &&
+       github.event.pull_request.head.repo.full_name != github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out trusted code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.base.sha || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Post or update the walkthrough
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_EXPLAINER_API_KEY: ${{ secrets.PR_EXPLAINER_API_KEY }}
+          PR_EXPLAINER_API_URL: ${{ vars.PR_EXPLAINER_API_URL }}
+          PR_EXPLAINER_MODEL: ${{ vars.PR_EXPLAINER_MODEL }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/pr-explainer.mjs

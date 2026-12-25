@@ -38,6 +38,9 @@ Node.js 22 or newer is required.
 - Persist user data in `chrome.storage.local` unless a spec requires `sync`.
 - Match the existing file layout. Add a new entrypoint only when the feature needs a new extension surface.
 - Format with Prettier and lint with ESLint before opening a pull request.
+- Keep `docs/ARCHITECTURE.md` current. Update it when structure, entrypoints, permissions, or message types change.
+- Add an ADR under `docs/decisions/` for a significant technical decision, using `docs/decisions/0000-template.md`.
+- Write pull request descriptions for a reader who did not write the code. Use the template sections: what and why, reading order, diagram, risks, and manual test steps.
 
 ## Security rules
 
@@ -90,7 +93,7 @@ A change is done when all of the following are true:
 3. `npm run build` passes, and `npm run check:version` passes after a build.
 4. Unit tests cover new validation, storage, or parsing behavior.
 5. User-facing flows still work in the unpacked extension; update Playwright tests when popup, options, side panel, or content-script behavior changes.
-6. README, privacy notes, or this file are updated when commands, permissions, or the agent workflow change.
+6. README, `docs/ARCHITECTURE.md`, privacy notes, or this file are updated when commands, structure, permissions, or the agent workflow change.
 7. A pull request is open, CI is green, automated review is addressed, and a human has approved.
 
 ## Agent workflow
@@ -100,7 +103,7 @@ A change is done when all of the following are true:
 3. Implement the change.
 4. Run `npm run check` and `npm run build`.
 5. Open a pull request using the template.
-6. Wait for CI: check, build, e2e, audit, gitleaks, CodeQL.
+6. Wait for CI: check, build, e2e, audit, gitleaks, init-smoke, architecture-docs, CodeQL.
 7. Address automated review comments.
 8. Wait for human approval.
 9. After merge, tag a release (`vX.Y.Z`) that matches `package.json`.
