@@ -29,7 +29,9 @@ store listing each keep their own copy of the same page.
    into an uncommitted Starlight content directory. No documentation pages are
    committed under `docs-site/`.
 3. **GitHub-readable links.** Internal links use relative `.md` paths so they
-   work on GitHub. The prepare step rewrites those links for the built site.
+   work on GitHub. The prepare step rewrites those links for the built site and
+   drops the duplicate leading heading that Starlight already shows from
+   frontmatter.
    Frontmatter is limited to fields Starlight needs and that GitHub shows as a
    table.
 4. **Feature metadata.** Each file in `docs/features/` has `title`, `summary`,

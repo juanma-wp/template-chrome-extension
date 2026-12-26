@@ -110,8 +110,9 @@ At most 200 pages are kept.
 
 `docs/` is the single source of truth for documentation. GitHub renders those
 Markdown files directly. `npm run docs:prepare` copies them into an
-uncommitted Starlight content directory and rewrites relative `.md` links for
-the site. `docs-site/` holds config and theme wiring. It does not commit page
+uncommitted Starlight content directory, strips the duplicate leading `#`
+heading that Starlight already renders from frontmatter, and rewrites relative
+`.md` links for the site. `docs-site/` holds config and theme wiring. It does not commit page
 content.
 
 User-facing behavior is recorded once in `docs/features/*.md`. Each file has

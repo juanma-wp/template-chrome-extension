@@ -33,6 +33,10 @@ async function siteBase(root) {
   return normalizeBase(match?.[1] ?? '/');
 }
 
+function stripLeadingH1(content) {
+  return content.replace(/^(---\r?\n[\s\S]*?\r?\n---\r?\n+)# .*\r?\n+/, '$1');
+}
+
 function rewriteMarkdownLinks(content, fromRelative, docsRoot, base) {
   return content.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (full, text, href) => {
     if (
@@ -88,7 +92,12 @@ export async function prepareDocsSite(root = defaultRoot) {
 
   for (const relative of await walkMarkdown(docsRoot, docsRoot)) {
     const source = await readFile(path.join(docsRoot, relative), 'utf8');
-    const rewritten = rewriteMarkdownLinks(source, relative, docsRoot, base);
+    const rewritten = rewriteMarkdownLinks(
+      stripLeadingH1(source),
+      relative,
+      docsRoot,
+      base,
+    );
     const target = path.join(outRoot, relative);
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, rewritten);
