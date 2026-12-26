@@ -3,6 +3,10 @@ node_modules/
 .output/
 .wxt/
 dist/
+docs-site/dist/
+docs-site/.astro/
+docs-site/node_modules/
+docs-site/src/content/
 stats.html
 stats-*.json
 

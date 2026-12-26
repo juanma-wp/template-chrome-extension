@@ -20,6 +20,18 @@ No flow change.
 
 <!-- Permissions, message types, storage, CSP, workflows, or anything easy to miss. -->
 
+## User-facing documentation
+
+<!-- If this pull request changes UI, entrypoints, permissions, or messages, list the docs you updated. Otherwise write "No user-facing change." -->
+
+- [ ] `docs/features/` updated for each changed feature
+- [ ] `npm run docs:sync` refreshed the README and store description from `docs/features/`
+- [ ] `docs/changelog.md` has an Unreleased note
+- [ ] Docs site content lives only in `docs/`; `docs-site/` has no Markdown pages
+- [ ] Store listing text, permission justifications, and privacy docs still match the manifest
+- [ ] Screenshots in `store/chrome-web-store/images/screenshots/` updated if the UI changed
+- [ ] No user-facing change
+
 ## How to test manually
 
 <!-- Steps a human can follow in the unpacked extension. -->
@@ -39,3 +51,4 @@ No flow change.
 - [ ] `docs/ARCHITECTURE.md` updated if structure, entrypoints, permissions, or message types changed
 - [ ] ADR added for a significant technical decision
 - [ ] README or AGENTS.md updated if workflow or commands changed
+- [ ] Feature docs, changelog, and store listing updated if the change is user-facing

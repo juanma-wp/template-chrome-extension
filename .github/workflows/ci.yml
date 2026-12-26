@@ -70,12 +70,13 @@ jobs:
         run: |
           rm -rf /tmp/ext-init
           mkdir -p /tmp/ext-init
-          tar --exclude=node_modules --exclude=.git --exclude=.output --exclude=.wxt -cf - . | tar -xf - -C /tmp/ext-init
+          tar --exclude=node_modules --exclude=.git --exclude=.output --exclude=.wxt --exclude=docs-site/dist --exclude=docs-site/.astro --exclude=docs-site/src/content -cf - . | tar -xf - -C /tmp/ext-init
           cd /tmp/ext-init
           npm ci
           npm run init -- --name "Docs Helper" --description "Track documentation pages locally" --owner-repo "acme/docs-helper" --author "Alex Example"
           npm run check
-          if grep -R --exclude-dir=node_modules --exclude-dir=.output --exclude-dir=.wxt -nE '\{\{[A-Z0-9_]+\}\}' .; then
+          ASTRO_TELEMETRY_DISABLED=1 npm run docs:build
+          if grep -R --exclude-dir=node_modules --exclude-dir=.output --exclude-dir=.wxt --exclude-dir=dist --exclude-dir=.astro --exclude-dir=content -nE '\{\{[A-Z0-9_]+\}\}' .; then
             echo "Placeholders remain after init"
             exit 1
           fi
@@ -99,3 +100,51 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: node scripts/check-architecture-docs.mjs
+
+  docs-impact:
+    name: docs-impact
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Require feature docs for user-facing changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: node scripts/check-docs-impact.mjs
+
+  docs-site-layout:
+    name: docs-site-layout
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - run: node scripts/check-docs-site-layout.mjs
+
+  docs-site:
+    name: docs-site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check:docs
+      - run: node scripts/check-docs-site-layout.mjs
+      - run: npm run docs:build
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'

@@ -34,6 +34,9 @@ read -r -d '' PAYLOAD <<'EOF' || true
       "gitleaks",
       "init-smoke",
       "architecture-docs",
+      "docs-impact",
+      "docs-site-layout",
+      "docs-site",
       "codeql"
     ]
   },

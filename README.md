@@ -73,24 +73,38 @@ that stay stable across agent-authored pull requests.
 
 ## Sample extension
 
-The sample is a local-only page helper:
+The sample is a local-only page helper. User-facing features are listed from
+[`docs/features/`](./docs/features/). After editing those files, run
+`npm run docs:sync` so this list, the docs site, and the store listing stay
+aligned.
 
-- Service worker validates messages and writes `chrome.storage.local`
-- Content script runs on `https://example.com/*` and can mark a page as read
-- Popup toggles the helper and opens options or the side panel
-- Side panel lists saved pages
-- Options page stores the enabled flag and can clear saved pages
+<!-- FEATURES:START -->
 
-Load the unpacked build from `.output/chrome-mv3` at `chrome://extensions`.
+- **Page helper.** Show a small panel on matching pages so the user can mark the current page as read.
+- **Popup.** Toggle the page helper and open the options page or the side panel.
+- **Side panel.** List pages the user marked as read, newest first.
+- **Options.** Enable or disable the page helper and clear saved pages.
+
+<!-- FEATURES:END -->
+
+The service worker validates messages and writes `chrome.storage.local`. Load
+the unpacked build from `.output/chrome-mv3` at `chrome://extensions`.
+
+Public docs: `https://{{GITHUB_OWNER}}.github.io/{{GITHUB_REPO}}/` after GitHub
+Pages is enabled. The privacy policy used by the store listing is
+`https://{{GITHUB_OWNER}}.github.io/{{GITHUB_REPO}}/privacy/`.
 
 ## Scripts
 
 ```bash
 npm run dev        # WXT development mode
-npm run check      # typecheck + lint + unit tests
+npm run check      # typecheck + lint + unit tests + documentation drift
 npm run build      # production MV3 build
 npm run test:e2e   # Playwright, loads the unpacked extension
 npm run zip        # Chrome zip in .output/
+npm run docs:sync  # refresh README and store feature lists from docs/features
+npm run docs:dev   # preview the Starlight docs site
+npm run docs:build # build the docs site from docs/ into docs-site/dist
 ```
 
 `npm run check` is the local gate. CI also builds, runs e2e, and scans for
@@ -108,6 +122,9 @@ security issues.
 | `codeql`            | CodeQL scans JavaScript/TypeScript for common vulnerability patterns                                                                                                          |
 | `init-smoke`        | Runs `npm run init` on a disposable copy and fails if placeholders remain                                                                                                     |
 | `architecture-docs` | Fails when a PR changes entrypoints, permissions, or message types without updating `docs/ARCHITECTURE.md` or adding an ADR. Opt out with the `skip-architecture-docs` label. |
+| `docs-impact`       | Fails when a PR changes user-facing code without updating `docs/features/` and `docs/changelog.md`. Opt out with the `skip-docs-impact` label.                                |
+| `docs-site-layout`  | Fails if documentation content is committed under `docs-site/` outside allowed config and build files                                                                         |
+| `docs-site`         | Builds the Starlight docs site from the Markdown files in `docs/`                                                                                                             |
 | `pr-explainer`      | Posts one English walkthrough comment when `PR_EXPLAINER_API_KEY` is set; skips green if the secret is absent                                                                 |
 
 Reusable workflows live in `.github/workflows/reusable-*.yml` (`workflow_call`)
@@ -122,7 +139,9 @@ jobs:
 ## Code understanding
 
 Start with [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the living map of
-entrypoints, messages, storage, and permissions. Record long-lived choices in
+entrypoints, messages, storage, and permissions. Product docs, the privacy
+policy, FAQ, and changelog also live in [`docs/`](./docs/) as Markdown that
+GitHub can render. Record long-lived choices in
 [docs/decisions/](./docs/decisions/). Pull requests should follow the human
 sections in the pull request template.
 
@@ -130,6 +149,15 @@ The architecture check **fails** rather than warns. Agents can ignore a warning,
 and a structural change without an updated map is exactly the review gap this
 template is meant to close. Apply `skip-architecture-docs` only when a human
 agrees the map does not need to change.
+
+User-facing work follows the same rule. `docs/` is the single source of truth
+for the docs site. Feature pages live in [`docs/features/`](./docs/features/).
+`npm run docs:sync` copies that list into the README and
+`store/chrome-web-store/description.md`. Starlight reads `docs/` directly;
+`docs-site/` contains only config and build glue. `npm run check:docs` fails on
+drift, missing permission justifications, or store text and images that break
+Chrome Web Store limits. Apply `skip-docs-impact` only when a human agrees the
+user-facing change does not need feature docs or a changelog entry.
 
 ### PR explainer setup
 
@@ -175,10 +203,12 @@ Before the first Chrome Web Store upload:
 - [ ] Extension name, description, and icons are final
 - [ ] `package.json` version matches the git tag and built manifest
 - [ ] Permissions and match patterns are the minimum the listing describes
-- [ ] Privacy policy URL is public and matches actual data use ([PRIVACY.md](./PRIVACY.md) is a starting point)
+- [ ] Privacy policy URL is public and matches actual data use. Publish the docs-site `/privacy/` page built from [docs/privacy.md](./docs/privacy.md)
+- [ ] Listing text, category, screenshots, and privacy practices are copied from [`store/chrome-web-store/`](./store/chrome-web-store/)
+- [ ] Every manifest permission and content-script match has a justification in the listing and privacy docs
 - [ ] Listing discloses local storage and any host access
 - [ ] No remote code, analytics, or undeclared data collection
-- [ ] Screenshots and a short demo of popup, side panel, and content script
+- [ ] Screenshots and a short demo of popup, side panel, and content script, using the required store image sizes
 - [ ] Support contact and [SECURITY.md](./SECURITY.md) reporting path
 - [ ] Manual first listing exists in the Chrome Developer Dashboard
 - [ ] Optional GitHub secrets for later automated upload with Chrome Web Store API v2:
@@ -186,10 +216,15 @@ Before the first Chrome Web Store upload:
       `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`, `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY`
 - [ ] GitHub Environment `chrome-web-store` with required reviewers
 
-The release workflow zips the extension on `v*` tags. New publishers must use
-API v2; create the first listing in the Developer Dashboard. Store upload runs
-only when the v2 secrets are present and uses staged publish. Otherwise the job
-skips upload and still attaches the zip to the GitHub release.
+The release workflow zips the extension on `v*` tags after it validates the
+changelog entry and the files in `store/chrome-web-store/`. New publishers must
+use API v2; create the first listing in the Developer Dashboard. Store upload
+runs only when the v2 secrets are present and uses staged publish. Otherwise
+the job skips upload and still attaches the zip to the GitHub release.
+
+API v2 cannot update listing text, screenshots, category, or privacy fields.
+After a release, copy those values from `store/chrome-web-store/` into the
+Developer Dashboard. The checklist is in that directory's README.
 
 ## Branch protection
 

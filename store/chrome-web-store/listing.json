@@ -1,0 +1,10 @@
+{
+  "name": "{{EXTENSION_NAME}}",
+  "shortDescription": "{{EXTENSION_DESCRIPTION}}",
+  "category": "Productivity",
+  "language": "en",
+  "homepageUrl": "https://{{GITHUB_OWNER}}.github.io/{{GITHUB_REPO}}/",
+  "supportUrl": "https://github.com/{{GITHUB_OWNER}}/{{GITHUB_REPO}}/issues",
+  "privacyPolicyUrl": "https://{{GITHUB_OWNER}}.github.io/{{GITHUB_REPO}}/privacy/",
+  "singlePurpose": "Help the user mark matching documentation pages as read and review that local list."
+}

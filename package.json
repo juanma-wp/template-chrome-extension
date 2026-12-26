@@ -17,6 +17,9 @@
   "engines": {
     "node": ">=22"
   },
+  "workspaces": [
+    "docs-site"
+  ],
   "scripts": {
     "init": "node scripts/init.mjs",
     "dev": "wxt",
@@ -31,11 +34,19 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run test",
-    "check:version": "node scripts/check-manifest-version.mjs"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run check:docs",
+    "check:docs": "node scripts/check-docs.mjs && node scripts/check-docs-site-layout.mjs",
+    "check:release-docs": "node scripts/check-release-docs.mjs",
+    "check:version": "node scripts/check-manifest-version.mjs",
+    "docs:sync": "node scripts/sync-docs.mjs",
+    "docs:prepare": "node scripts/prepare-docs-site.mjs",
+    "docs:dev": "npm run docs:sync && npm run docs:prepare && npm run dev --prefix docs-site",
+    "docs:build": "npm run docs:sync && npm run docs:prepare && npm run build --prefix docs-site",
+    "docs:images": "node scripts/generate-store-images.mjs"
   },
   "overrides": {
-    "domutils": "4.1.2"
+    "domutils": "4.1.2",
+    "css-what": "8.1.0"
   },
   "lint-staged": {
     "*.{ts,js,mjs,cjs}": [
@@ -59,6 +70,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2",
