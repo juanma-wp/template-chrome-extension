@@ -2,6 +2,9 @@ node_modules
 .output
 .wxt
 dist
+docs-site/dist
+docs-site/.astro
+docs-site/src/content
 coverage
 playwright-report
 test-results

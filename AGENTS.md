@@ -19,12 +19,15 @@ Do not hand-edit `.output/` or `.wxt/`.
 | `npm install`           | Install dependencies and run `wxt prepare`               |
 | `npm run init`          | One-time template setup on an unused template checkout   |
 | `npm run dev`           | Start WXT dev mode                                       |
-| `npm run check`         | Typecheck, lint, and unit tests                          |
+| `npm run check`         | Typecheck, lint, unit tests, and documentation drift     |
 | `npm run build`         | Production MV3 build to `.output/chrome-mv3`             |
 | `npm run zip`           | Store-ready zip                                          |
 | `npm run test`          | Vitest unit tests                                        |
 | `npm run test:e2e`      | Playwright tests against the unpacked build              |
 | `npm run check:version` | Confirm `package.json` and built manifest versions match |
+| `npm run check:docs`    | Fail on feature, README, store, or permission drift      |
+| `npm run docs:sync`     | Refresh README and store feature lists from `docs/`      |
+| `npm run docs:build`    | Build the Starlight docs site from `docs/`               |
 
 Node.js 22 or newer is required.
 
@@ -39,8 +42,12 @@ Node.js 22 or newer is required.
 - Match the existing file layout. Add a new entrypoint only when the feature needs a new extension surface.
 - Format with Prettier and lint with ESLint before opening a pull request.
 - Keep `docs/ARCHITECTURE.md` current. Update it when structure, entrypoints, permissions, or message types change.
+- Keep all documentation content in `docs/` as GitHub-readable Markdown. Do not add pages under `docs-site/`.
+- Keep user-facing behavior in `docs/features/`. Run `npm run docs:sync` after editing those files so the README and store listing stay aligned.
+- Record every user-facing change in `docs/changelog.md`.
+- Keep `store/chrome-web-store/` listing text, permission justifications, and images current. Refresh screenshots when the UI changes.
 - Add an ADR under `docs/decisions/` for a significant technical decision, using `docs/decisions/0000-template.md`.
-- Write pull request descriptions for a reader who did not write the code. Use the template sections: what and why, reading order, diagram, risks, and manual test steps.
+- Write pull request descriptions for a reader who did not write the code. Use the template sections: what and why, reading order, diagram, risks, user-facing documentation, and manual test steps.
 
 ## Security rules
 
@@ -95,7 +102,8 @@ A change is done when all of the following are true:
 4. Unit tests cover new validation, storage, or parsing behavior.
 5. User-facing flows still work in the unpacked extension; update Playwright tests when popup, options, side panel, or content-script behavior changes.
 6. README, `docs/ARCHITECTURE.md`, privacy notes, or this file are updated when commands, structure, permissions, or the agent workflow change.
-7. A pull request is open, CI is green, automated review is addressed, and a human has approved.
+7. User-facing changes update `docs/features/`, the README feature list, `docs/changelog.md`, store listing text, privacy and permission docs, and screenshots when the UI changes. `npm run docs:sync` and `npm run check:docs` pass. Docs content stays in `docs/`.
+8. A pull request is open, CI is green, automated review is addressed, and a human has approved.
 
 ## Agent workflow
 
@@ -104,7 +112,7 @@ A change is done when all of the following are true:
 3. Implement the change.
 4. Run `npm run check` and `npm run build`.
 5. Open a pull request using the template.
-6. Wait for CI: check, build, e2e, audit, gitleaks, init-smoke, architecture-docs, CodeQL.
+6. Wait for CI: check, build, e2e, audit, gitleaks, init-smoke, architecture-docs, docs-impact, docs-site-layout, docs-site, CodeQL.
 7. Address automated review comments.
 8. Wait for human approval.
 9. After merge, tag a release (`vX.Y.Z`) that matches `package.json`.

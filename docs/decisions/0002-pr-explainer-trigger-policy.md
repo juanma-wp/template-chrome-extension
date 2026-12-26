@@ -1,3 +1,7 @@
+---
+title: ADR 0002 PR explainer trigger policy
+---
+
 # ADR 0002: PR explainer trigger policy
 
 - Status: accepted

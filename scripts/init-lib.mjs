@@ -10,6 +10,7 @@ const SKIP_DIRS = new Set([
   'playwright-report',
   'test-results',
   'dist',
+  '.astro',
 ]);
 
 const BINARY_EXTENSIONS = new Set([

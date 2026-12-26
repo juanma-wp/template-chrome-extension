@@ -1,3 +1,7 @@
+---
+title: ADR 0001 Template foundations
+---
+
 # ADR 0001: Template foundations
 
 - Status: accepted

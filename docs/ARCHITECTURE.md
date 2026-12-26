@@ -1,3 +1,8 @@
+---
+title: Architecture
+description: Living map of entrypoints, permissions, messages, and storage.
+---
+
 # Architecture
 
 Living map of **{{EXTENSION_NAME}}**. Update this file when entrypoints,
@@ -13,7 +18,9 @@ worker that validates messages and writes `chrome.storage.local`.
 2. `wxt.config.ts` and `src/entrypoints/`
 3. `src/utils/messages.ts` then `src/entrypoints/background.ts`
 4. `src/utils/storage.ts`
-5. `docs/decisions/`
+5. `docs/` for all product and contributor Markdown, including `docs/features/`
+6. `docs-site/` for Starlight config only, plus `store/chrome-web-store/`
+7. `docs/decisions/`
 
 ## Entrypoints
 
@@ -99,6 +106,42 @@ All sample state lives in `chrome.storage.local`.
 Titles are stripped of control characters and capped at 200 characters.
 At most 200 pages are kept.
 
+## Documentation surfaces
+
+`docs/` is the single source of truth for documentation. GitHub renders those
+Markdown files directly. `npm run docs:prepare` copies them into an
+uncommitted Starlight content directory, strips the duplicate leading `#`
+heading that Starlight already renders from frontmatter, and rewrites relative
+`.md` links for the site. `docs-site/` holds config and theme wiring. It does not commit page
+content.
+
+User-facing behavior is recorded once in `docs/features/*.md`. Each file has
+`title`, `summary`, and `order` frontmatter. `npm run docs:sync` copies that
+list into:
+
+- the README feature block
+- the Chrome Web Store detailed description in `store/chrome-web-store/description.md`
+
+`npm run check:docs` fails when those copies drift, when a manifest permission
+or content-script match lacks a justification in `docs/privacy.md`,
+`docs/permissions-privacy.md`, and `store/chrome-web-store/privacy-practices.md`,
+or when listing text or images break Chrome Web Store limits.
+
+`docs-site-layout` fails when Markdown or other content files appear under
+`docs-site/` outside the allowed config and build files.
+
+GitHub Pages deploys the site from `main` when Pages is enabled. The store
+privacy policy URL points at `/privacy/` on that site, which is
+`docs/privacy.md`.
+
+`docs-impact` fails a pull request that changes entrypoints, UI, manifest
+permissions, or messages without updating `docs/features/` and
+`docs/changelog.md`. Opt out with `skip-docs-impact`, the same way
+`skip-architecture-docs` works.
+
+Chrome Web Store API v2 uploads packages only. Listing text and images are
+copied from `store/chrome-web-store/` into the Developer Dashboard.
+
 ## Sensitive areas
 
 Change these only with tests and a matching update to this file:
@@ -112,5 +155,6 @@ Change these only with tests and a matching update to this file:
 ## Decisions
 
 See `docs/decisions/`. Add an ADR when a change alters the bundler, permission
-model, message router, or another long-lived technical choice. ADR 0002 records
-the pull request explainer trigger policy.
+model, message router, documentation system, or another long-lived technical
+choice. ADR 0002 records the pull request explainer trigger policy. ADR 0003
+records the documentation system.
